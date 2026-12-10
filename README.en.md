@@ -1,24 +1,19 @@
-<p align="center"><img src="Resources/AppIcon.png" width="96" alt="Screen Mask icon"></p>
+<p align="center"><img src="Resources/AppIcon.png" width="72" alt="Screen Mask icon"></p>
+<h1 align="center">Screen Mask</h1>
+<p align="center">Hide one subtitle line and keep the other visible. Hold to peek, then release to keep listening.</p>
+<p align="center"><strong><a href="https://github.com/jackLin5999/screen-mask/releases/latest">Download for macOS</a></strong> · <a href="README.md">简体中文</a><br>macOS 13+ · Apple silicon and Intel</p>
 
-# Screen Mask
+![Both subtitle lines appear on the left. The mask covers the Chinese line on the right.](docs/subtitle-preview.jpg)
 
-[简体中文](README.md) · English
+<p align="center"><sub>Hold to reveal both lines (left). Release to keep only English visible (right). Illustration.</sub></p>
 
-Cover one subtitle line and keep the other visible with a macOS menu bar overlay. Use it to practice listening with bilingual videos or mask another part of your screen.
+## Getting started
 
-**macOS 13 Ventura or later · Apple silicon and Intel**
+1. Download and open the DMG, then drag **Screen Mask** to Applications.
+2. Open the subtitle icon in the menu bar. Choose Edit Mask and position the overlay over the subtitle line you want to hide.
+3. Choose Lock Mask to keep using your player with the mouse.
 
-## Install
-
-Download the DMG from [GitHub Releases](https://github.com/jackLin5999/screen-mask/releases/latest). Open it, drag **Screen Mask** to Applications, then use the subtitle icon in the menu bar.
-
-The disk image contains a locally signed, unnotarized build. Gatekeeper may block it on other Macs.
-
-## Use
-
-- **Move and resize.** Drag the overlay to position it and drag the edges or corners to resize. Double-click to restore the shape's standard proportions.
-- **Peek and lock.** Hold the center button or shortcut to reveal the screen. Release to restore the mask. Lock the overlay to interact with the player underneath.
-- **Customize.** Choose a solid color or mosaic, then adjust the shape, color, and opacity. Each shape remembers its own settings, and the app restores the last state at launch.
+The build uses a local signature. It has yet to be notarized by Apple, and Gatekeeper may block it.
 
 | Action | Default shortcut |
 | --- | --- |
@@ -26,19 +21,8 @@ The disk image contains a locally signed, unnotarized build. Gatekeeper may bloc
 | Hold to peek | `⌃⇧2` |
 | Toggle edit or lock | `⌃⇧3` |
 
-Fullscreen support depends on the player's window mode. A solid mask requires no screen recording access. Mosaic requires access and processes the masked area locally in memory.
+Choose a solid color or mosaic, then adjust the shape, color, and opacity. Each shape remembers its own position, size, and style.
 
-## Build
+Solid masking runs without screen recording permission. Mosaic requires permission and processes frames locally. Fullscreen behavior depends on the player.
 
-Install the Xcode Command Line Tools, then run these commands from the project directory.
-
-```sh
-./Scripts/build.sh
-./Scripts/test.sh
-```
-
-Find the app at `build/Screen Mask.app`.
-
-## License
-
-[MIT](LICENSE)
+[Build from source](docs/build.md) · [MIT license](LICENSE)

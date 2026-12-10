@@ -1,24 +1,19 @@
-<p align="center"><img src="Resources/AppIcon.png" width="96" alt="Screen Mask 图标"></p>
+<p align="center"><img src="Resources/AppIcon.png" width="72" alt="Screen Mask 图标"></p>
+<h1 align="center">Screen Mask</h1>
+<p align="center">遮住中文字幕，保留英文。听不懂时按住查看，松开继续练听力。</p>
+<p align="center"><strong><a href="https://github.com/jackLin5999/screen-mask/releases/latest">下载 macOS 安装包</a></strong> · <a href="README.en.md">English</a><br>macOS 13+ · Apple 芯片和 Intel</p>
 
-# Screen Mask
+![左侧显示中英双语字幕，右侧盖住中文字幕并保留英文](docs/subtitle-preview.jpg)
 
-简体中文 · [English](README.en.md)
+<p align="center"><sub>按住时查看双语字幕（左），松开后保留英文（右）。画面为示意。</sub></p>
 
-用菜单栏浮窗遮住一行字幕，保留另一行。适合看双语字幕时练听力，也能遮挡屏幕上的其他区域。
+## 开始使用
 
-**macOS 13 Ventura 或更新版本 · Apple 芯片和 Intel**
+1. 下载并打开 DMG，将 **Screen Mask** 拖到「应用程序」。
+2. 启动后，在菜单栏的字幕图标中选择「编辑遮挡」，拖动遮挡层盖住想隐藏的字幕行。
+3. 选择「锁定遮挡」，继续用鼠标操作播放器。
 
-## 安装
-
-从 [GitHub Releases](https://github.com/jackLin5999/screen-mask/releases/latest) 下载 DMG，打开后将 **Screen Mask** 拖入「应用程序」。启动后，从菜单栏的字幕图标操作。
-
-此安装包使用本地签名，未经过 Apple 公证。其他 Mac 上可能会被 Gatekeeper 拦截。
-
-## 使用
-
-- **移动和缩放**。拖动遮挡区定位，拖动边缘或四角调大小。双击恢复形状的标准比例。
-- **临时查看**。按住中央白色按钮或快捷键，松开后恢复遮挡。锁定时可以直接操作下方播放器。
-- **自定义**。在设置里选择纯色或马赛克，调整形状、颜色和不透明度。每种形状单独记住设置，重开时恢复上次使用的状态。
+安装包使用本地签名，尚未经过 Apple 公证，Gatekeeper 可能会拦截。
 
 | 操作 | 默认快捷键 |
 | --- | --- |
@@ -26,19 +21,8 @@
 | 按住临时查看 | `⌃⇧2` |
 | 切换编辑或锁定 | `⌃⇧3` |
 
-全屏覆盖取决于播放器的窗口模式。纯色遮挡无需录屏权限，马赛克需要录屏权限，仅在本机内存中处理遮挡区画面。
+设置里可选纯色或马赛克，并调整形状、颜色和不透明度。每种形状会记住自己的位置、大小和样式。
 
-## 构建
+纯色无需录屏权限。马赛克需要该权限，画面在本机处理。全屏覆盖效果取决于播放器。
 
-安装 Xcode Command Line Tools 后，在项目目录运行以下命令。
-
-```sh
-./Scripts/build.sh
-./Scripts/test.sh
-```
-
-应用位于 `build/Screen Mask.app`。
-
-## 许可证
-
-[MIT](LICENSE)
+[从源码构建](docs/build.md) · [MIT 许可证](LICENSE)
