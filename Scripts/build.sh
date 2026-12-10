@@ -7,8 +7,18 @@ trap 'rm -rf "$stage"' EXIT
 
 app="$stage/Screen Mask.app"
 output_app="$root/build/Screen Mask.app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$root/Info.plist" "$app/Contents/Info.plist"
+iconset="$stage/AppIcon.iconset"
+icon_source="$root/Resources/AppIcon.png"
+mkdir -p "$iconset"
+for size in 16 32 128 256 512; do
+    retina_size=$((size * 2))
+    sips -z "$size" "$size" "$icon_source" --out "$iconset/icon_${size}x${size}.png" >/dev/null
+    sips -z "$retina_size" "$retina_size" "$icon_source" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil --convert icns --output "$app/Contents/Resources/AppIcon.icns" "$iconset"
+
 sdk="$(xcrun --sdk macosx --show-sdk-path)"
 
 for arch in arm64 x86_64; do
