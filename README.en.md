@@ -19,6 +19,12 @@ Solid color on the left and mosaic on the right. Both can cover a single subtitl
 
 Every shape supports both styles and remembers its position, size, color, and opacity.
 
+### Stretch any shape
+
+![A circle and star at their original proportions, stretched wider, and stretched taller](docs/shape-resize-preview.png)
+
+Drag a left or right handle to change only the width. Drag a top or bottom handle to change only the height. Double-click to restore the standard proportions.
+
 ## Getting started
 
 1. Download and open the DMG, then drag **Screen Mask** to Applications.
