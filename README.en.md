@@ -7,6 +7,18 @@
 
 <p align="center"><sub>Hold to reveal both lines (left). Release to keep only English visible (right). Illustration.</sub></p>
 
+## Solid color and mosaic
+
+![The same subtitle line covered by a black bar on the left and pixelated on the right](docs/mosaic-preview.jpg)
+
+Solid color on the left and mosaic on the right. Both can cover a single subtitle line.
+
+## 11 resizable shapes
+
+![All 11 shapes, including the subtitle bar, rounded rectangle, square, circle, ellipse, capsule, triangle, diamond, hexagon, star, and heart](docs/shapes-preview.png)
+
+Every shape supports both styles and remembers its position, size, color, and opacity.
+
 ## Getting started
 
 1. Download and open the DMG, then drag **Screen Mask** to Applications.
@@ -20,8 +32,6 @@ The build uses a local signature. It has yet to be notarized by Apple, and Gatek
 | Show or hide the mask | `⌃⇧1` |
 | Hold to peek | `⌃⇧2` |
 | Toggle edit or lock | `⌃⇧3` |
-
-Choose a solid color or mosaic, then adjust the shape, color, and opacity. Each shape remembers its own position, size, and style.
 
 Solid masking runs without screen recording permission. Mosaic requires permission and processes frames locally. Fullscreen behavior depends on the player.
 
