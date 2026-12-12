@@ -1,46 +1,73 @@
 <p align="center"><img src="Resources/AppIcon.png" width="72" alt="Screen Mask icon"></p>
 <h1 align="center">Screen Mask</h1>
-<p align="center">Hide one subtitle line and keep the other visible. Hold to peek, then release to keep listening.</p>
+<p align="center">Hide the translation and keep the English subtitles. Hold <kbd>⌃</kbd> <kbd>⇧</kbd> <kbd>2</kbd> to peek, then release to keep listening.</p>
 <p align="center"><strong><a href="https://github.com/jackLin5999/screen-mask/releases/latest">Download for macOS</a></strong> · <a href="README.md">简体中文</a><br>macOS 13+ · Apple silicon and Intel</p>
 
-![Both subtitle lines appear on the left. The mask covers the Chinese line on the right.](docs/subtitle-preview.jpg)
-
-<p align="center"><sub>Hold to reveal both lines (left). Release to keep only English visible (right). Illustration.</sub></p>
-
-## Solid color and mosaic
-
-![The same subtitle line covered by a black bar on the left and pixelated on the right](docs/mosaic-preview.jpg)
-
-Solid color on the left and mosaic on the right. Both can cover a single subtitle line.
-
-## 11 resizable shapes
-
-![The same nighttime scene shows black, custom color, and mosaic, followed by solid and mosaic previews for all 11 shapes](docs/shapes-preview.png)
-
-The top row compares black, a custom color, and mosaic on the same star. Below, each shape shows a custom solid color on the left and mosaic on the right. Use the color picker in Settings to choose any solid color.
-
-Every shape supports both styles and remembers its position, size, color, and opacity.
-
-### Stretch any shape
-
-![A circle and star at their original proportions, stretched wider, and stretched taller](docs/shape-resize-preview.png)
-
-Drag a left or right handle to change only the width. Drag a top or bottom handle to change only the height. Double-click to restore the standard proportions.
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/subtitle-preview.jpg">
+    <img src="docs/subtitle-demo.gif" alt="Drag the bar over the Chinese subtitles, widen it, then lock it. Hold ⌃⇧2 to reveal the translation and release to hide it again.">
+  </picture>
+  <br><sub>Illustration · Once locked, the mask lets clicks through to the player.</sub>
+</p>
 
 ## Getting started
 
-1. Download and open the DMG, then drag **Screen Mask** to Applications.
-2. Open the subtitle icon in the menu bar. Choose Edit Mask and position the overlay over the subtitle line you want to hide.
-3. Choose Lock Mask to keep using your player with the mouse.
+1. Open the downloaded DMG, drag **Screen Mask** to Applications, and launch it.
+2. The mask starts in edit mode on first launch. Drag the black bar over the line you want to hide. Drag the sides to change the width or the top and bottom to change the height. **Press and hold the small white handle in the center** to check what’s underneath.
+3. Press `⌃⇧3` to lock the mask, or click the subtitle icon in the menu bar and choose **锁定遮挡** (Lock Mask). Press `⌃⇧3` again to reposition it.
 
-The build uses a local signature. It has yet to be notarized by Apple, and Gatekeeper may block it.
-
-| Action | Default shortcut |
+| Default shortcut | Action |
 | --- | --- |
-| Show or hide the mask | `⌃⇧1` |
-| Hold to peek | `⌃⇧2` |
-| Toggle edit or lock | `⌃⇧3` |
+| `⌃⇧2` | Hold to peek, release to cover the subtitles again |
+| `⌃⇧3` | Switch between editing and locking the mask |
+| `⌃⇧1` | Show or hide the mask |
 
-Solid masking runs without screen recording permission. Mosaic requires permission and processes frames locally. Fullscreen behavior depends on the player.
+`⌃` means Control and `⇧` means Shift. You can change all three global shortcuts in Settings.
+
+## Solid color and mosaic
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/mosaic-preview.jpg">
+    <img src="docs/mosaic-demo.gif" alt="A solid bar on the left and a mosaic on the right hide the changing Chinese subtitles. English stays visible on both sides.">
+  </picture>
+</p>
+
+- **Solid color** works without screen recording permission. Set opacity to 100% to hide the line completely.
+- **Mosaic** updates as the video plays. It needs screen recording permission and processes frames locally.
+
+## 11 shapes with individual settings
+
+Drag an edge to adjust the width or height independently. Double-click the mask to restore its original proportions. Switch back to a shape and it remembers its position, size, style, color, and opacity.
+
+<details>
+<summary>Compare all 11 shapes in solid color and mosaic</summary>
+
+![Subtitle bar, rounded rectangle, square, circle, ellipse, capsule, triangle, diamond, hexagon, star, and heart in both styles](docs/shapes-preview.png)
+
+</details>
+
+<details>
+<summary>See how to stretch a shape and reset its proportions</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/shape-resize-preview.png">
+    <img src="docs/shape-resize-demo.gif" alt="Drag the right and top handles to stretch a circle, then double-click to make it round again.">
+  </picture>
+</p>
+
+</details>
+
+## Customize the mask and shortcuts
+
+Click the subtitle icon in the menu bar and choose **设置…** (Settings). The top section controls style, shape, opacity, and color. To change a shortcut, click its button in the lower section and press the new key combination. Press `Esc` to cancel.
+
+<p align="center"><img src="docs/settings.png" width="420" alt="The Screen Mask settings window in Chinese, with appearance controls above the three global shortcuts."></p>
+
+## Installation and compatibility
+
+The download is locally signed and has yet to be notarized by Apple. Gatekeeper may block it. Fullscreen behavior depends on your player.
 
 [Build from source](docs/build.md) · [MIT license](LICENSE)
