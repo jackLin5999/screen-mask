@@ -140,6 +140,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard preferences.visible, !revealing,
               let shortcut = shortcuts.activeShortcut(for: .reveal) else { return }
         overlayView.finishDrag()
+        overlayView.hideLockedPreviewHandle()
         revealing = true
         refreshOverlay()
         // Carbon delivers the key-up event. Also end the hold when a modifier is released first.
@@ -161,7 +162,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         default: return
         }
         if sleeping || sessionInactive {
-            overlayView.endMousePreview()
+            overlayView.endMousePreview(restoreHandle: false)
             stopRevealing()
         }
         refreshMosaic()
@@ -190,7 +191,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
         } else {
             overlay.orderOut(nil)
-            overlayView.endMousePreview()
+            overlayView.endMousePreview(restoreHandle: false)
             refreshMosaic(visible: false)
         }
         lockedPreview.update(visible: showWindow)

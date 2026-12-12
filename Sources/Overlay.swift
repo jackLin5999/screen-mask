@@ -96,7 +96,12 @@ final class OverlayView: NSView {
         didSet {
             guard oldValue != editing else { return }
             if !editing { finishDrag() }
-            endMousePreview()
+            endMousePreview(restoreHandle: false)
+            if editing {
+                hideLockedPreviewHandle()
+            } else {
+                showLockedPreviewHandle()
+            }
             updateBackingAppearance()
             needsDisplay = true
             window?.invalidateCursorRects(for: self)
@@ -104,6 +109,7 @@ final class OverlayView: NSView {
     }
     private var drag: Drag?
     private var previewTimer: Timer?
+    private var lockedHandleTimer: Timer?
 
     private var maskBounds: CGRect { standardProportions ? shape.standardBounds(in: bounds) : bounds }
     private var maskIsInset: Bool {
@@ -183,7 +189,7 @@ final class OverlayView: NSView {
             bounds.fill(using: .copy)
         }
         context.restoreGState()
-        drawHandle(centerHandle)
+        if editing || lockedHandleTimer != nil { drawHandle(centerHandle) }
         guard editing else { return }
 
         if drawsEditorBounds {
@@ -357,11 +363,29 @@ final class OverlayView: NSView {
         setMousePreview(true)
     }
 
-    func endMousePreview() {
+    func endMousePreview(restoreHandle: Bool = true) {
         guard isHoldingPreview else { return }
         previewTimer?.invalidate()
         previewTimer = nil
+        if restoreHandle && !editing { showLockedPreviewHandle() }
         setMousePreview(false)
+    }
+
+    func hideLockedPreviewHandle() {
+        guard let timer = lockedHandleTimer else { return }
+        timer.invalidate()
+        lockedHandleTimer = nil
+        needsDisplay = true
+    }
+
+    private func showLockedPreviewHandle() {
+        lockedHandleTimer?.invalidate()
+        let timer = Timer(timeInterval: 3, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.hideLockedPreviewHandle() }
+        }
+        lockedHandleTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+        needsDisplay = true
     }
 
     private func setMousePreview(_ active: Bool) {

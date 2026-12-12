@@ -14,7 +14,7 @@ enum Checks {
         checkShapeRendering()
         checkStandardShape()
         checkSideHandles()
-        checkMousePreview()
+        await checkMousePreview()
         checkMosaic()
         checkMosaicDrag()
         checkMosaicResume()
@@ -349,7 +349,8 @@ enum Checks {
         view.finishDrag()
     }
 
-    private static func checkMousePreview() {
+    @MainActor
+    private static func checkMousePreview() async {
         let panel = OverlayPanel()
         let view = OverlayView(frame: CGRect(x: 0, y: 0, width: 320, height: 90))
         panel.contentView = view
@@ -370,32 +371,32 @@ enum Checks {
                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: pixelFormat)!
         sample.setFillColor(red: 1, green: 0, blue: 0, alpha: 1)
         sample.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
-        func sampleAlpha(x: Int) -> UInt8 {
+        func samplePixel(x: Int, component: Int = 3) -> UInt8 {
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = NSGraphicsContext(cgContext: surface, flipped: false)
             view.draw(view.bounds)
             NSGraphicsContext.restoreGraphicsState()
-            return surface.data!.assumingMemoryBound(to: UInt8.self)[45 * surface.bytesPerRow + x * 4 + 3]
+            return surface.data!.assumingMemoryBound(to: UInt8.self)[45 * surface.bytesPerRow + x * 4 + component]
         }
 
         view.awaitingMosaicFrame = true
-        precondition(sampleAlpha(x: 80) == 0, "Waiting for a mosaic frame must not paint the solid fallback")
+        precondition(samplePixel(x: 80) == 0, "Waiting for a mosaic frame must not paint the solid fallback")
         view.mosaicImage = sample.makeImage()
-        precondition(sampleAlpha(x: 80) == 255, "A retained mosaic should cover the area while capture resumes")
+        precondition(samplePixel(x: 80) == 255, "A retained mosaic should cover the area while capture resumes")
         view.awaitingMosaicFrame = false
 
         let center = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
         let outside = CGPoint(x: -30, y: -30)
         for mosaic in [false, true] {
             view.mosaicImage = mosaic ? sample.makeImage() : nil
-            precondition(sampleAlpha(x: 80) == 255 && view.layer?.borderWidth == 1)
+            precondition(samplePixel(x: 80) == 255 && view.layer?.borderWidth == 1)
             view.mouseDown(with: event(.leftMouseDown, at: center))
             precondition(view.isHoldingPreview && !view.isDragging)
-            precondition(sampleAlpha(x: 80) == 0 && sampleAlpha(x: 160) == 0 && view.layer?.borderWidth == 0)
+            precondition(samplePixel(x: 80) == 0 && samplePixel(x: 160) == 0 && view.layer?.borderWidth == 0)
             view.mouseDragged(with: event(.leftMouseDragged, at: outside))
             precondition(view.isHoldingPreview && panel.frame == originalFrame)
             view.mouseUp(with: event(.leftMouseUp, at: outside))
-            precondition(!view.isHoldingPreview && sampleAlpha(x: 80) == 255 && view.layer?.borderWidth == 1)
+            precondition(!view.isHoldingPreview && samplePixel(x: 80) == 255 && view.layer?.borderWidth == 1)
         }
         view.mouseDown(with: event(.leftMouseDown, at: center))
         view.editing = false
@@ -414,19 +415,31 @@ enum Checks {
         precondition(handle.frame.size == CGSize(width: 24, height: 10))
         let down = event(.leftMouseDown, at: CGPoint(x: target.bounds.midX, y: target.bounds.midY), in: handle)
         precondition(target.acceptsFirstMouse(for: down))
+        view.mosaicImage = nil
+        precondition(samplePixel(x: 160, component: 0) == 255)
+        try! await Task.sleep(nanoseconds: 3_250_000_000)
+        precondition(samplePixel(x: 160, component: 0) == 0 && handle.isVisible)
         states.removeAll()
         for mosaic in [false, true] {
             view.mosaicImage = mosaic ? sample.makeImage() : nil
             handle.sendEvent(down)
             precondition(view.isHoldingPreview && !view.isDragging)
-            precondition(sampleAlpha(x: 160) == 0 && sampleAlpha(x: 80) == 0)
+            precondition(samplePixel(x: 160) == 0 && samplePixel(x: 80) == 0)
             handle.sendEvent(event(.leftMouseDragged, at: outside, in: handle))
             precondition(view.isHoldingPreview && panel.frame == originalFrame)
             handle.sendEvent(event(.leftMouseUp, at: outside, in: handle))
-            precondition(!view.isHoldingPreview && sampleAlpha(x: 80) == 255 && sampleAlpha(x: 160) == 255)
+            precondition(!view.isHoldingPreview && samplePixel(x: 80) == 255 && samplePixel(x: 160) == 255)
+            precondition(samplePixel(x: 160, component: 1) == 255)
             precondition(panel.frame == originalFrame && view.layer?.borderWidth == 0)
         }
         precondition(states == [true, false, true, false])
+        try! await Task.sleep(nanoseconds: 3_250_000_000)
+        precondition(samplePixel(x: 160, component: 1) == 0 && handle.isVisible)
+        handle.sendEvent(down)
+        handle.sendEvent(event(.leftMouseUp, at: outside, in: handle))
+        precondition(samplePixel(x: 160, component: 1) == 255)
+        view.hideLockedPreviewHandle()
+        precondition(samplePixel(x: 160, component: 1) == 0 && handle.isVisible)
         panel.setFrame(CGRect(x: 55, y: 60, width: 400, height: 80), display: false)
         handle.update(visible: true)
         precondition(handle.frame.midX == panel.frame.midX && handle.frame.midY == panel.frame.midY)

@@ -17,7 +17,7 @@
 2. The mask starts in edit mode on first launch. Drag the black bar over the line you want to hide. Drag the sides to change the width or the top and bottom to change the height.
 3. Press `⌃⇧3` to lock the mask, or click the subtitle icon in the menu bar and choose **锁定遮挡** (Lock Mask). Press `⌃⇧3` again to reposition it.
 
-**Hold the white center handle** to peek in either mode. Release to restore the mask, even if the pointer has moved off the handle.
+Hold the center of the mask to peek, then release to restore it. In locked mode, the white handle appears for three seconds when you lock the mask and after each mouse release. You can still hold the same spot after the handle disappears. The handle stays hidden when you use the peek shortcut.
 
 | Default shortcut | Action |
 | --- | --- |
