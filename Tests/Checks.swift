@@ -203,8 +203,10 @@ enum Checks {
                 let cornerAlpha = [2, 97].flatMap { y in
                     [2, 97].map { x in pixels[y * output.bytesPerRow + x * 4 + 3] }
                 }
-                precondition(pixels[center + 3] == 255, "Empty center for \(shape)")
-                precondition(pixels[center] == (mosaic ? 255 : 0))
+                precondition((0...3).allSatisfy { pixels[center + $0] == 255 }, "Missing locked handle for \(shape)")
+                let fill = center + 12 * 4
+                precondition(pixels[fill + 3] == 255 && pixels[fill] == (mosaic ? 255 : 0))
+                precondition(pixels[fill + 1] == 0, "Handle must not cover the surrounding mask")
                 // The rounded rectangle is clipped by its CALayer, rather than in draw(_:).
                 if shape.hasRectangularBorder {
                     precondition(cornerAlpha.allSatisfy { $0 == 255 })
@@ -356,9 +358,9 @@ enum Checks {
         var states: [Bool] = []
         view.onMousePreviewChanged = { [unowned view] in states.append(view.isHoldingPreview) }
 
-        func event(_ type: NSEvent.EventType, at point: CGPoint) -> NSEvent {
+        func event(_ type: NSEvent.EventType, at point: CGPoint, in window: NSWindow? = nil) -> NSEvent {
             NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
-                timestamp: 0, windowNumber: panel.windowNumber, context: nil, eventNumber: 1,
+                timestamp: 0, windowNumber: (window ?? panel).windowNumber, context: nil, eventNumber: 1,
                 clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1)!
         }
         let pixelFormat = CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue
@@ -400,6 +402,41 @@ enum Checks {
         precondition(!view.isHoldingPreview && panel.frame == originalFrame)
         view.mouseDown(with: event(.leftMouseDown, at: center))
         precondition(!view.isHoldingPreview && states == [true, false, true, false, true, false])
+
+        let handle = LockedPreviewPanel(overlay: view)
+        panel.ignoresMouseEvents = true
+        panel.orderFrontRegardless()
+        defer { panel.orderOut(nil) }
+        handle.update(visible: true)
+        guard let target = handle.contentView else { preconditionFailure("Missing preview target") }
+        precondition(handle.isVisible && handle.parent === panel && !handle.ignoresMouseEvents && !handle.canBecomeKey)
+        precondition(handle.frame.midX == panel.frame.midX && handle.frame.midY == panel.frame.midY)
+        precondition(handle.frame.size == CGSize(width: 24, height: 10))
+        let down = event(.leftMouseDown, at: CGPoint(x: target.bounds.midX, y: target.bounds.midY), in: handle)
+        precondition(target.acceptsFirstMouse(for: down))
+        states.removeAll()
+        for mosaic in [false, true] {
+            view.mosaicImage = mosaic ? sample.makeImage() : nil
+            handle.sendEvent(down)
+            precondition(view.isHoldingPreview && !view.isDragging)
+            precondition(sampleAlpha(x: 160) == 0 && sampleAlpha(x: 80) == 0)
+            handle.sendEvent(event(.leftMouseDragged, at: outside, in: handle))
+            precondition(view.isHoldingPreview && panel.frame == originalFrame)
+            handle.sendEvent(event(.leftMouseUp, at: outside, in: handle))
+            precondition(!view.isHoldingPreview && sampleAlpha(x: 80) == 255 && sampleAlpha(x: 160) == 255)
+            precondition(panel.frame == originalFrame && view.layer?.borderWidth == 0)
+        }
+        precondition(states == [true, false, true, false])
+        panel.setFrame(CGRect(x: 55, y: 60, width: 400, height: 80), display: false)
+        handle.update(visible: true)
+        precondition(handle.frame.midX == panel.frame.midX && handle.frame.midY == panel.frame.midY)
+        handle.update(visible: false)
+        precondition(handle.parent == nil && !handle.isVisible)
+        handle.update(visible: true)
+        target.mouseDown(with: down)
+        view.editing = true
+        handle.update(visible: true)
+        precondition(!view.isHoldingPreview && handle.parent == nil && !handle.isVisible)
     }
 
     private static func checkMosaic() {

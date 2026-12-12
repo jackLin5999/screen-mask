@@ -6,16 +6,18 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/subtitle-preview.jpg">
-    <img src="docs/subtitle-demo.gif" alt="Drag the bar over the Chinese subtitles, widen it, then lock it. Hold ⌃⇧2 to reveal the translation and release to hide it again.">
+    <img src="docs/subtitle-demo.gif" alt="Drag the mask over the Chinese subtitles and lock it. Hold the white center handle to reveal the translation and release to hide it again.">
   </picture>
-  <br><sub>Illustration · Once locked, the mask lets clicks through to the player.</sub>
+  <br><sub>Illustration · When locked, hold the white handle to peek. Click anywhere else on the mask to control the player.</sub>
 </p>
 
 ## Getting started
 
 1. Open the downloaded DMG, drag **Screen Mask** to Applications, and launch it.
-2. The mask starts in edit mode on first launch. Drag the black bar over the line you want to hide. Drag the sides to change the width or the top and bottom to change the height. **Press and hold the small white handle in the center** to check what’s underneath.
+2. The mask starts in edit mode on first launch. Drag the black bar over the line you want to hide. Drag the sides to change the width or the top and bottom to change the height.
 3. Press `⌃⇧3` to lock the mask, or click the subtitle icon in the menu bar and choose **锁定遮挡** (Lock Mask). Press `⌃⇧3` again to reposition it.
+
+**Hold the white center handle** to peek in either mode. Release to restore the mask, even if the pointer has moved off the handle.
 
 | Default shortcut | Action |
 | --- | --- |

@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var preferences = Preferences(restoring: defaults)
     private lazy var overlay = OverlayPanel()
     private let overlayView = OverlayView()
+    private lazy var lockedPreview = LockedPreviewPanel(overlay: overlayView)
     private lazy var shortcuts = GlobalShortcuts()
     private var shortcutErrors: [ShortcutAction: ShortcutError] = [:]
     private let visibilityItem = NSMenuItem()
@@ -192,6 +193,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             overlayView.endMousePreview()
             refreshMosaic(visible: false)
         }
+        lockedPreview.update(visible: showWindow)
     }
 
     private func refreshMosaic(visible: Bool? = nil) {

@@ -1,7 +1,7 @@
 import AppKit
 import QuartzCore
 
-final class OverlayPanel: NSPanel {
+class OverlayPanel: NSPanel {
     init() {
         super.init(contentRect: CGRect(x: 0, y: 0, width: 640, height: 54),
                    styleMask: [.borderless, .nonactivatingPanel],
@@ -21,6 +21,40 @@ final class OverlayPanel: NSPanel {
 
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
+}
+
+// AppKit applies ignoresMouseEvents to an entire window. Keep the locked mask
+// click-through and give just the center handle its own nonactivating hit area.
+final class LockedPreviewPanel: OverlayPanel {
+    private let target = LockedPreviewTarget()
+
+    init(overlay: OverlayView) {
+        super.init()
+        target.overlay = overlay
+        contentView = target
+        // Fully transparent window pixels don't reliably receive mouse events.
+        backgroundColor = NSColor.black.withAlphaComponent(0.01)
+    }
+
+    func update(visible: Bool) {
+        guard visible, let overlay = target.overlay, !overlay.editing, let window = overlay.window else {
+            parent?.removeChildWindow(self)
+            if isVisible { orderOut(nil) }
+            return
+        }
+        let rect = window.convertToScreen(overlay.convert(overlay.previewHitArea, to: nil))
+        if frame != rect { setFrame(rect, display: true) }
+        if parent !== window { window.addChildWindow(self, ordered: .above) }
+    }
+}
+
+private final class LockedPreviewTarget: NSView {
+    weak var overlay: OverlayView?
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
+    override func mouseDown(with event: NSEvent) { overlay?.beginMousePreview() }
+    override func mouseUp(with event: NSEvent) { overlay?.endMousePreview() }
 }
 
 final class OverlayView: NSView {
@@ -61,10 +95,8 @@ final class OverlayView: NSView {
     var editing = true {
         didSet {
             guard oldValue != editing else { return }
-            if !editing {
-                finishDrag()
-                endMousePreview()
-            }
+            if !editing { finishDrag() }
+            endMousePreview()
             updateBackingAppearance()
             needsDisplay = true
             window?.invalidateCursorRects(for: self)
@@ -90,7 +122,7 @@ final class OverlayView: NSView {
         return CGRect(x: bounds.midX - width / 2, y: bounds.midY - height / 2,
                       width: width, height: height)
     }
-    private var previewHitArea: CGRect {
+    fileprivate var previewHitArea: CGRect {
         centerHandle.insetBy(dx: -3, dy: -2)
             .intersection(bounds.insetBy(dx: resizeMargin, dy: resizeMargin))
     }
@@ -151,6 +183,7 @@ final class OverlayView: NSView {
             bounds.fill(using: .copy)
         }
         context.restoreGState()
+        drawHandle(centerHandle)
         guard editing else { return }
 
         if drawsEditorBounds {
@@ -182,7 +215,6 @@ final class OverlayView: NSView {
         for y in [bounds.minY + edgeInset, bounds.maxY - edgeInset] {
             handle(at: bounds.midX, y)
         }
-        drawHandle(centerHandle)
     }
 
     private func drawHandle(_ rect: CGRect) {
@@ -311,7 +343,8 @@ final class OverlayView: NSView {
         onStandardProportionsChange?(enabled)
     }
 
-    private func beginMousePreview() {
+    fileprivate func beginMousePreview() {
+        guard !isHoldingPreview else { return }
         finishDrag()
         // A release normally arrives as mouseUp. The timer covers interrupted event tracking.
         let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in
