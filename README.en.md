@@ -15,7 +15,9 @@ Solid color on the left and mosaic on the right. Both can cover a single subtitl
 
 ## 11 resizable shapes
 
-![All 11 shapes, including the subtitle bar, rounded rectangle, square, circle, ellipse, capsule, triangle, diamond, hexagon, star, and heart](docs/shapes-preview.png)
+![The same nighttime scene shows black, custom color, and mosaic, followed by solid and mosaic previews for all 11 shapes](docs/shapes-preview.png)
+
+The top row compares black, a custom color, and mosaic on the same star. Below, each shape shows a custom solid color on the left and mosaic on the right. Use the color picker in Settings to choose any solid color.
 
 Every shape supports both styles and remembers its position, size, color, and opacity.
 
